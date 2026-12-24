@@ -29,6 +29,9 @@ namespace ForumPlatform.Forum.Infrastructure.Persistance
 			modelBuilder.ApplyConfiguration(new ContentEmbeddingConfiguration());
 			modelBuilder.ApplyConfiguration(new ThreadVisitConfiguration());
 			modelBuilder.ApplyConfigurationsFromAssembly(typeof(ForumDbContext).Assembly);
+
+			foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+				entityType.SetSchema("forum");
 		}
 	}
 }

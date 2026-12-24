@@ -259,3 +259,6 @@ A running record of design decisions and the reasoning behind them. Add a new en
     values are derived data, and the rules that produce them are in the Reputation domain.
   - Known limit: a vote and the author's reputation are saved in two transactions, because they
     belong to two modules. A crash between them would lose that reputation change.
+- **The Forum tables are in the `forum` schema.** That was always the design, and Users and
+  Reputation already had their own schemas, but `ForumDbContext` never set one, so its tables
+  were in `public`. The migration moves the tables with their data.
