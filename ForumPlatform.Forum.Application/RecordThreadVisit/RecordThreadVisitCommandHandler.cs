@@ -47,7 +47,7 @@ namespace ForumPlatform.Forum.Application.RecordThreadVisit
 
 					return new RecordThreadVisitResult(baseline);
 				}
-				catch (DbUpdateException) when (attempt > 2)
+				catch (DbUpdateException) when (attempt < 3)
 				{
 					// Two requests created the first visit at the same moment (the unique index
 					// rejected one). Start over: the row now exists, so this becomes an update.

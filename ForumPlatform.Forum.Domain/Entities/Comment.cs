@@ -74,19 +74,5 @@ namespace ForumPlatform.Forum.Domain.Entities
 			if (string.IsNullOrWhiteSpace(body))
 				throw new ArgumentException("Comment body cannot be empty.", nameof(body));
 		}
-
-		/// <summary>
-		/// Overwrites the cached, displayed quality score. Called by the Reputation module's ContentScoreRecalculator.
-		/// </summary>
-		/// <param name="finalScore"></param>
-		/// <exception cref="ArgumentOutOfRangeException"></exception>
-		public void ApplyFinalScore(decimal finalScore)
-		{
-			if (finalScore < 0 || finalScore > 1)
-				throw new ArgumentOutOfRangeException(nameof(finalScore), "Final score must be between 0 and 1.");
-
-			FinalScore = finalScore;
-			UpdatedAt = DateTime.UtcNow;
-		}
 	}
 }

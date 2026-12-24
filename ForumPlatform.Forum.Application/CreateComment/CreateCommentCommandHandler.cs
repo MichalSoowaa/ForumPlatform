@@ -23,10 +23,7 @@ namespace ForumPlatform.Forum.Application.CreateComment
 
 		public async Task<CreateCommandResponse> Handle(CreateCommentCommand request, CancellationToken token)
 		{
-			var thread = await 
-				_context.Threads.FirstOrDefaultAsync(t => t.Id == request.ThreadId, token);
-
-			if (thread is null)
+			if (!await _context.Threads.AnyAsync(t => t.Id == request.ThreadId, token))
 				throw new InvalidOperationException($"Thread {request.ThreadId} does not exist.");
 
 			Comment comment;
@@ -52,14 +49,29 @@ namespace ForumPlatform.Forum.Application.CreateComment
 
 			_context.Comments.Add(comment);
 
-			thread.RegisterNewComment();
-			await _context.SaveChangesAsync(token);
+			// The comment and the thread's counter are saved together or not at all.
+			await using (var transaction = await _context.Database.BeginTransactionAsync(token))
+			{
+				await _context.SaveChangesAsync(token);
+
+				// The database adds one to the current value. Loading the thread, adding one here and
+				// saving it would fail whenever two people comment at the same moment.
+				var now = DateTime.UtcNow;
+				await _context.Threads
+					.Where(t => t.Id == request.ThreadId)
+					.ExecuteUpdateAsync(update => update
+						.SetProperty(t => t.CommentCount, t => t.CommentCount + 1)
+						.SetProperty(t => t.LastActivityAt, now)
+						.SetProperty(t => t.UpdatedAt, now), token);
+
+				await transaction.CommitAsync(token);
+			}
 
 			_backgroundJobClient.Enqueue<ContentScoringJob>(job =>
 				job.Handle(comment.Id, ContentType.Comment, comment.Body));
 
 			_backgroundJobClient.Enqueue<EmbedContentJob>(job =>
-				job.Handle(thread.Id, EmbeddingContentType.Comment));
+				job.Handle(request.ThreadId, EmbeddingContentType.Comment));
 
 			return new CreateCommandResponse(comment.Id, comment.ThreadId, comment.ParentCommentId, comment.Depth);
 		}

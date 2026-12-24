@@ -63,21 +63,6 @@ namespace ForumPlatform.Users.Domain.Entities
 				};
 			}
 
-			public void AddReputation(decimal delta)
-			{
-				TotalReputation += delta;
-				UpdatedAt = DateTime.UtcNow;
-			}
-
-			public void SetQualityIndicator(decimal value)
-			{
-				if (value < 0 || value > 1)
-					throw new ArgumentOutOfRangeException(nameof(value), "Quality indicator must be between 0 and 1.");
-
-				QualityIndicator = value;
-				UpdatedAt = DateTime.UtcNow;
-			}
-
 			public void UpdateLastActive()
 			{
 				LastActiveAt = DateTime.UtcNow;
