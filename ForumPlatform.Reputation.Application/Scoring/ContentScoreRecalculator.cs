@@ -8,7 +8,7 @@ namespace ForumPlatform.Reputation.Application.Scoring
 {
 	/// <summary>
 	/// Recomputes and persists a piece of content's displayed FinalScore
-	/// - combining its QualityAssessment with its vote tally via CommunityScoreCalculator + FinalScoreCalculator.
+	/// - combining its QualityAssessment with its weighted votes via FinalScoreCalculator.
 	/// 
 	/// Called from two places: CastVoteCommandHandler (vote tally changed) and ContentScoringJob (quality assessment just completed)
 	/// - both situations where the inputs to FinalScore have changed, so the cached value needs recomputing.
@@ -38,8 +38,6 @@ namespace ForumPlatform.Reputation.Application.Scoring
 			var weightedUpvotes = votes.Where(v => v.Value == VoteValue.Upvote).Sum(v => v.WeightAtCast);
 			var weightedDownvotes = votes.Where(v => v.Value == VoteValue.Downvote).Sum(v => v.WeightAtCast);
 
-			var communityScore = CommunityScoreCalculator.Calculate(weightedUpvotes, weightedDownvotes);
-
 			// Heuristic-only for now — FinalScore on QualityAssessment already
 			// falls back to HeuristicScore when no LLM verdict exists (see its
 			// definition), so no branching needed here even once LLM escalation
@@ -48,7 +46,7 @@ namespace ForumPlatform.Reputation.Application.Scoring
 				.Select(q => (decimal?)q.FinalScore)
 				.FirstOrDefaultAsync(cancellationToken) ?? 0.5m;
 
-			var finalScore = FinalScoreCalculator.Calculate(qualityScore, communityScore, votes.Count);
+			var finalScore = FinalScoreCalculator.Calculate(qualityScore, weightedUpvotes, weightedDownvotes);
 
 			Guid? authorId = null;
 

@@ -47,7 +47,7 @@ namespace ForumPlatform.Reputation.Domain.Scoring
 		private static decimal ScoreStructure(string content)
 		{
 			var paragraphBreaks = Regex.Matches(content, @"\n\s*\n").Count;
-			var listMarkers = Regex.Matches(content, @"(?m)^\s*[-*\d]+[.)]\s").Count;
+			var listMarkers = Regex.Matches(content, @"(?m)^\s*(?:[-*]|\d+[.)])\s").Count;
 			var codeBlocks = Regex.Matches(content, @"```").Count / 2; // Pairs of fences
 
 			var structuralSignals = paragraphBreaks + listMarkers + codeBlocks;
