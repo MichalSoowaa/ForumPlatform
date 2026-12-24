@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { getPendingSubforums, approveSubforum, rejectSubforum } from './forumapi';
-import { extractErrorMessage } from '../errormessage';
+import { getPendingSubforums, approveSubforum, rejectSubforum } from './forumApi';
+import { extractErrorMessage } from '../errorMessage';
 
 const MAX_TAGS = 5; // mirrors Subforum.MaxTags on the backend
 

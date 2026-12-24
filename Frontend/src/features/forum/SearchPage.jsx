@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { searchThreads } from './forumapi';
-import { useDebouncedValue } from '../../lib/useDebouncedValue';
+import { searchThreads } from './forumApi';
 import { Link, useSearchParams } from 'react-router-dom';
 import { formatScore } from './formatScore';
 import { extractErrorMessage } from '../errorMessage';
@@ -39,7 +38,7 @@ export function SearchPage() {
 
       {isFetching && <p>Searching…</p>}
       {isError && <p role="alert">{extractErrorMessage(error)}</p>}
-      {hits && hits.length === 0 && !isFetching && <p>No threads found for "{q}".</p>}
+      {hits && hits.length === 0 && !isFetching && <p>No threads found for &quot;{q}&quot;.</p>}
 
       {hits && hits.length > 0 && (
         <ul>

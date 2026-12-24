@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useParams, Link } from 'react-router-dom';
-import { getThreadDetail, createComment, recordThreadVisit } from './forumapi';
+import { getThreadDetail, createComment, recordThreadVisit } from './forumApi';
 import { VoteButtons } from '../reputation/VoteButtons';
 import { extractErrorMessage } from '../errorMessage';
 import { useAuth } from '../auth/AuthContext';
