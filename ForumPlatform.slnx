@@ -9,11 +9,17 @@
     <Project Path="ForumPlatform.Reputation.Domain/ForumPlatform.Reputation.Domain.csproj" Id="4e575cb4-3cb1-4139-85c6-c966ff67e96f" />
     <Project Path="ForumPlatform.Reputation.Infrastructure/ForumPlatform.Reputation.Infrastructure.csproj" Id="29bc79bc-adce-47b0-876f-1306dac2553f" />
   </Folder>
+  <Folder Name="/Social/">
+    <Project Path="ForumPlatform.Social.Application/ForumPlatform.Social.Application.csproj" Id="0f957c65-dcdd-4faa-8d51-0a6207f151d1" />
+    <Project Path="ForumPlatform.Social.Domain/ForumPlatform.Social.Domain.csproj" Id="a0eeb593-e68e-478e-872a-5ece398eb190" />
+    <Project Path="ForumPlatform.Social.Infrastructure/ForumPlatform.Social.Infrastructure.csproj" Id="64382812-0dcd-4c73-a3ed-351899e0da05" />
+  </Folder>
   <Folder Name="/Users/">
     <Project Path="ForumPlatform.Users.Application/ForumPlatform.Users.Application.csproj" />
     <Project Path="ForumPlatform.Users.Domain/ForumPlatform.Users.Domain.csproj" />
     <Project Path="ForumPlatform.Users.Infrastructure/ForumPlatform.Users.Infrastructure.csproj" />
   </Folder>
   <Project Path="ForumPlatform.API/ForumPlatform.API.csproj" Id="0caf1ab0-15c0-44e3-b334-9deefe1cb33a" />
+  <Project Path="ForumPlatform.IntegrationEvents/ForumPlatform.IntegrationEvents.csproj" Id="a6baff31-b19b-4e79-a3b3-4558344280ee" />
   <Project Path="ForumPlatform.Shared/ForumPlatform.Shared.csproj" />
 </Solution>

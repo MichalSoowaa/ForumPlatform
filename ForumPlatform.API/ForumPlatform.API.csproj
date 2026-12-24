@@ -24,6 +24,8 @@
   <ItemGroup>
     <ProjectReference Include="..\ForumPlatform.Forum.Application\ForumPlatform.Forum.Application.csproj" />
     <ProjectReference Include="..\ForumPlatform.Forum.Infrastructure\ForumPlatform.Forum.Infrastructure.csproj" />
+    <ProjectReference Include="..\ForumPlatform.Social.Application\ForumPlatform.Social.Application.csproj" />
+    <ProjectReference Include="..\ForumPlatform.Social.Infrastructure\ForumPlatform.Social.Infrastructure.csproj" />
     <ProjectReference Include="..\ForumPlatform.Users.Application\ForumPlatform.Users.Application.csproj" />
     <ProjectReference Include="..\ForumPlatform.Users.Infrastructure\ForumPlatform.Users.Infrastructure.csproj" />
   </ItemGroup>

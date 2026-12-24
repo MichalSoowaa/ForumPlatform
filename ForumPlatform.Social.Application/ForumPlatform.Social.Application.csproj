@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ForumPlatform.IntegrationEvents\ForumPlatform.IntegrationEvents.csproj" />
+    <ProjectReference Include="..\ForumPlatform.Social.Domain\ForumPlatform.Social.Domain.csproj" />
+    <ProjectReference Include="..\ForumPlatform.Social.Infrastructure\ForumPlatform.Social.Infrastructure.csproj" />
+    <ProjectReference Include="..\ForumPlatform.Users.Infrastructure\ForumPlatform.Users.Infrastructure.csproj" />
+  </ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="MediatR" />
+		<PackageReference Include="FluentValidation" />
+	</ItemGroup>
+
+</Project>
