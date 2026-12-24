@@ -22,7 +22,7 @@ namespace ForumPlatform.Users.Application.Register
 
 			if(existingUser != null)
 			{
-				throw new Exception($"User with email {request.Email} already exists.");
+				throw new InvalidOperationException("An account with this email already exists.");
 			}
 
 			//var passwordHasher = new PasswordHasher<IdentityUser<Guid>>();
@@ -36,7 +36,7 @@ namespace ForumPlatform.Users.Application.Register
 			if (!result.Succeeded)
 			{
 				var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-				throw new Exception($"Failed to create user: {errors}");
+				throw new InvalidOperationException(errors);
 			}
 
 			var token = _tokenService.GenerateToken(user.Id, user.Email, user.UserName, Array.Empty<string>());

@@ -34,13 +34,13 @@ namespace ForumPlatform.Forum.Application.CreateComment
 			{
 				// Load only the parent's Depth, not the whole comment or thread tree
 				var parentDepth = await _context.Comments
-					.Where(c => c.Id == request.ParentCommentId)
+					.Where(c => c.Id == request.ParentCommentId && c.ThreadId == request.ThreadId)
 					.Select(c => (int?)c.Depth)
 					.FirstOrDefaultAsync(token);
 
 				if (parentDepth is null)
 					throw new InvalidOperationException(
-						$"Parent comment {request.ParentCommentId} does not exist.");
+						$"Parent comment {request.ParentCommentId} does not exist in this thread.");
 
 				comment = Comment.CreateReply(
 					request.Body, request.ThreadId, request.AuthorId,
@@ -71,7 +71,7 @@ namespace ForumPlatform.Forum.Application.CreateComment
 				job.Handle(comment.Id, ContentType.Comment, comment.Body));
 
 			_backgroundJobClient.Enqueue<EmbedContentJob>(job =>
-				job.Handle(request.ThreadId, EmbeddingContentType.Comment));
+				job.Handle(comment.Id, EmbeddingContentType.Comment));
 
 			return new CreateCommandResponse(comment.Id, comment.ThreadId, comment.ParentCommentId, comment.Depth);
 		}

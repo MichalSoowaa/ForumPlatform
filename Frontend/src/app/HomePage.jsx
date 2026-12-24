@@ -20,7 +20,7 @@ export function HomePage() {
         e.preventDefault();
         const trimmed = searchText.trim();
         if (trimmed.length >= 2)
-            navigate('/search?=${encodeURIComponent(trimmed)}');
+            navigate(`/search?q=${encodeURIComponent(trimmed)}`);
     }
 
     return (

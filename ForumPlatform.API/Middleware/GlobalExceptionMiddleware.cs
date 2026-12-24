@@ -60,7 +60,8 @@ namespace ForumPlatform.API.Middleware
 					response.Type = "http://tools.ietf.org/html/rfc7231#section-6.6.1";
 					response.Title = "An error occurred while processing your request.";
 					response.Status = StatusCodes.Status500InternalServerError;
-					response.Detail = exception.Message;
+					// The real message can contain internal details. It is in the server log.
+					response.Detail = "Something went wrong on the server. Please try again.";
 					break;
 			}
 			
