@@ -126,8 +126,8 @@ export function ThreadDetailPage() {
             </button>
             <ul>
               {(repliesByParent[c.id] ?? []).map((reply) => (
-                <li key={reply.id}>
-                  <p>{reply.author} [{formatScore(reply.authorReputation, 1)}]: {reply.content} <small>(score {reply.finalScore.toFixed(2)})</small></p>
+                <li key={reply.id} id={`comment-${reply.id}`}>
+                  <p>{reply.author} [{formatScore(reply.authorReputation, 1)}]{isNew(reply) && <> <mark>New</mark></>}: {reply.content} <small>(score {reply.finalScore.toFixed(2)})</small></p>
                   {!isOwn(reply.author) && (
                     <VoteButtons contentId={reply.id} contentType="Comment" onVoted={refreshScores} />
                   )}

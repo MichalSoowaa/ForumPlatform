@@ -30,7 +30,7 @@ export function ThreadsPage() {
                     <li key={thread.id}>
                         <Link to={`/threads/${thread.id}`}>{thread.title}</Link>
                         {' - by '}{thread.author} [{formatScore(thread.authorReputation, 1)}] ({thread.createdAt})
-                        {' - score '}{formatScore(thread.score, 3)}
+                        {' - score '}{formatScore(thread.finalScore, 3)}
                         {' - '}{thread.commentCount}{' comments'}
                         {thread.newCommentCount === null
                             ? <strong> · unread</strong>
