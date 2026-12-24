@@ -1,4 +1,5 @@
 ﻿using ForumPlatform.Social.Domain;
+using ForumPlatform.Social.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
