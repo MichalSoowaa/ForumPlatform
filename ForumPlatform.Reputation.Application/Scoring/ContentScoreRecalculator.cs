@@ -30,6 +30,19 @@ namespace ForumPlatform.Reputation.Application.Scoring
 
 		public async Task Recalculate(Guid contentId, ContentType contentType, CancellationToken cancellationToken)
 		{
+			var authorId = await UpdateFinalScore(contentId, contentType, cancellationToken);
+
+			if (authorId is not null)
+				await _authorService.RefreshQualityIndicator(authorId.Value, cancellationToken);
+		}
+
+		/// <returns>The author of the content, or null when the content does not exist.</returns>
+		private async Task<Guid?> UpdateFinalScore(Guid contentId, ContentType contentType, CancellationToken cancellationToken)
+		{
+			// Votes are saved before this runs, so whoever gets the last turn sees all of them.
+			await using var transaction = await _forumDb.Database.BeginTransactionAsync(cancellationToken);
+			await _forumDb.WaitForTurnAsync(contentId, cancellationToken);
+
 			var votes = await _reputationDb.Votes
 				.Where(v => v.ContentId == contentId && v.ContentType == contentType)
 				.Select(v => new { v.Value, v.WeightAtCast })
@@ -48,30 +61,30 @@ namespace ForumPlatform.Reputation.Application.Scoring
 
 			var finalScore = FinalScoreCalculator.Calculate(qualityScore, weightedUpvotes, weightedDownvotes);
 
-			Guid? authorId = null;
+			var now = DateTime.UtcNow;
+			Guid? authorId;
 
 			switch (contentType)
 			{
 				case ContentType.Thread:
 					{
-						var thread = await _forumDb.Threads.FirstOrDefaultAsync(t => t.Id == contentId, cancellationToken);
+						var thread = _forumDb.Threads.Where(t => t.Id == contentId);
 
-						if (thread != null)
-						{
-							thread.ApplyFinalScore(finalScore);
-							authorId = thread.AuthorId;
-						}
+						await thread.ExecuteUpdateAsync(update => update
+							.SetProperty(t => t.FinalScore, finalScore)
+							.SetProperty(t => t.UpdatedAt, now), cancellationToken);
+						authorId = await thread.Select(t => (Guid?)t.AuthorId).FirstOrDefaultAsync(cancellationToken);
 						break;
 					}
 
 				case ContentType.Comment:
 					{
-						var comment = await _forumDb.Comments.FirstOrDefaultAsync(c => c.Id == contentId, cancellationToken);
-						if (comment != null)
-						{
-							comment.ApplyFinalScore(finalScore);
-							authorId = comment.AuthorId;
-						}	
+						var comment = _forumDb.Comments.Where(c => c.Id == contentId);
+
+						await comment.ExecuteUpdateAsync(update => update
+							.SetProperty(c => c.FinalScore, finalScore)
+							.SetProperty(c => c.UpdatedAt, now), cancellationToken);
+						authorId = await comment.Select(c => (Guid?)c.AuthorId).FirstOrDefaultAsync(cancellationToken);
 						break;
 					}
 
@@ -79,10 +92,9 @@ namespace ForumPlatform.Reputation.Application.Scoring
 					throw new ArgumentOutOfRangeException(nameof(contentType), $"Unsupported content type: {contentType}");
 			}
 
-			await _forumDb.SaveChangesAsync(cancellationToken);
+			await transaction.CommitAsync(cancellationToken);
 
-			if (authorId is not null)
-				await _authorService.RefreshQualityIndicator(authorId.Value, cancellationToken);
+			return authorId;
 		}
 	}
 }

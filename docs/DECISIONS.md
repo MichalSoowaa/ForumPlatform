@@ -247,3 +247,15 @@ A running record of design decisions and the reasoning behind them. Add a new en
   The automatic score is now the Bayesian prior itself. Consequence: influence depends on summed
   vote weight and not on the number of votes, so two votes at the maximum weight of 5 count as
   much as the automatic score.
+- **Counters and scores are changed by the database, not loaded, changed and saved.**
+  `CommentCount`, `TotalReputation`, `FinalScore` and `QualityIndicator` are written with
+  `ExecuteUpdateAsync`. Before this, 8 simultaneous comments lost 6 of them, because every
+  comment also saved the thread and all but one failed the `xmin` check.
+  - `CommentCount` and `TotalReputation` are added to in one SQL statement.
+  - `FinalScore` and `QualityIndicator` are calculated from other rows. A PostgreSQL advisory
+    lock per post or author makes those calculations take turns, so the last one sees all votes.
+  - `xmin` stays where rejecting a stale change is right: changing a vote and moderating a subforum.
+  - Cost: the matching methods on the `Thread`, `Comment` and `User` entities are gone. These
+    values are derived data, and the rules that produce them are in the Reputation domain.
+  - Known limit: a vote and the author's reputation are saved in two transactions, because they
+    belong to two modules. A crash between them would lose that reputation change.

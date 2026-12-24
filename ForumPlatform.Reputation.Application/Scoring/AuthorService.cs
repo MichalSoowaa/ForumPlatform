@@ -1,6 +1,5 @@
 ﻿using ForumPlatform.Forum.Infrastructure.Persistance;
 using ForumPlatform.Users.Infrastructure.Persistance;
-using ForumPlatform.Users.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace ForumPlatform.Reputation.Application.Scoring
@@ -16,7 +15,6 @@ namespace ForumPlatform.Reputation.Application.Scoring
 	public class AuthorService
 	{
 		private const int QualityWindow = 20;
-		private const int MaxAttempts = 3;
 
 		private readonly UserDbContext _userDb;
 		private readonly ForumDbContext _forumDb;
@@ -27,42 +25,22 @@ namespace ForumPlatform.Reputation.Application.Scoring
 			_forumDb = forumDb;
 		}
 
-		public Task ApplyReputationDelta(Guid authorId, decimal delta, CancellationToken cancellationToken)
-			=> UpdateUser(authorId, user => user.AddReputation(delta), cancellationToken);
-
 		/// <summary>
-		/// User has an xmin concurrency token, so two simultaneous votes on the
-		/// same author's content can collide. Both operations here are safe to
-		/// re-apply to a freshly loaded row (a delta, and a value recomputed from
-		/// data), so on conflict we reload and try again.
+		/// The database adds the change to the current value, so simultaneous votes on the same
+		/// author's posts are all counted.
 		/// </summary>
-		/// <param name="userId"></param>
-		/// <param name="apply"></param>
-		/// <param name="cancellationToken"></param>
-		/// <returns></returns>
-		private async Task UpdateUser(Guid userId, Action<User> apply, CancellationToken cancellationToken)
-		{
-			for (var attempt = 1; ; attempt++)
-			{
-				var user = await _userDb.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
-				if (user is null) return; // Deleted user, nothing to do.
-
-				apply(user);
-
-				try
-				{
-					await _userDb.SaveChangesAsync(cancellationToken);
-					return;
-				}
-				catch (DbUpdateConcurrencyException) when (attempt < MaxAttempts)
-				{
-					_userDb.ChangeTracker.Clear(); // Discard the stale entity and try again.
-				}
-			}
-		}
+		public Task ApplyReputationDelta(Guid authorId, decimal delta, CancellationToken cancellationToken)
+			=> _userDb.Users
+				.Where(u => u.Id == authorId)
+				.ExecuteUpdateAsync(update => update
+					.SetProperty(u => u.TotalReputation, u => u.TotalReputation + delta)
+					.SetProperty(u => u.UpdatedAt, DateTime.UtcNow), cancellationToken);
 
 		public async Task RefreshQualityIndicator(Guid authorId, CancellationToken cancellationToken)
 		{
+			await using var transaction = await _forumDb.Database.BeginTransactionAsync(cancellationToken);
+			await _forumDb.WaitForTurnAsync(authorId, cancellationToken);
+
 			var threadScores = await _forumDb.Threads
 				.Where(t => t.AuthorId == authorId)
 				.OrderByDescending(t => t.CreatedAt)
@@ -87,7 +65,13 @@ namespace ForumPlatform.Reputation.Application.Scoring
 
 			var average = Math.Round(recent.Average(x => x.FinalScore), 4);
 
-			await UpdateUser(authorId, user => user.SetQualityIndicator(average), cancellationToken);
+			await _userDb.Users
+				.Where(u => u.Id == authorId)
+				.ExecuteUpdateAsync(update => update
+					.SetProperty(u => u.QualityIndicator, average)
+					.SetProperty(u => u.UpdatedAt, DateTime.UtcNow), cancellationToken);
+
+			await transaction.CommitAsync(cancellationToken);
 		}
 	}
 }

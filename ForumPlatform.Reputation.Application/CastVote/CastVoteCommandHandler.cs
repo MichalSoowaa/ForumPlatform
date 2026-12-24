@@ -55,42 +55,60 @@ namespace ForumPlatform.Reputation.Application.CastVote
 
 			var weight = VoteWeightCalculator.CalculateWeight(voterReputation);
 
-			var existingVote = await _reputationDb.Votes
-				.FirstOrDefaultAsync(v => v.VoterId == request.VoterId &&
-										  v.ContentId == request.ContentId &&
-										  v.ContentType == request.ContentType,
-									  cancellationToken);
+			var (vote, delta) = await SaveVote(request, weight, cancellationToken);
 
-			// Capture BEFORE ChangeVote mutates the row: this is the amount the
-			// author's reputation currently includes from this voter.
-			var previousContribution = existingVote?.SignedWeight ?? 0m;
-
-			Vote vote;
-
-			if (existingVote is null)
-			{
-				vote = Vote.Cast(request.VoterId, request.ContentId, request.ContentType, request.Value, weight);
-				_reputationDb.Votes.Add(vote);
-			}
-			else
-			{
-				existingVote.ChangeVote(request.Value, weight);
-				vote = existingVote;
-			}
-
-			await _reputationDb.SaveChangesAsync(cancellationToken);
-
-			var delta = vote.SignedWeight - previousContribution;
-
+			// The vote is saved, so finish the rest even if the user closes the page now.
 			if (delta != 0m)
-			{
-				await _authorService.ApplyReputationDelta(contentAuthorId.Value, delta, cancellationToken);
-			}
+				await _authorService.ApplyReputationDelta(contentAuthorId.Value, delta, CancellationToken.None);
 
 			// Recompute and persist the content's displayed FinalScore now that the vote tally has changed.
-			await _contentScoreRecalculator.Recalculate(request.ContentId, request.ContentType, cancellationToken);
+			await _contentScoreRecalculator.Recalculate(request.ContentId, request.ContentType, CancellationToken.None);
 
 			return new CastVoteResponse(vote.Id, vote.Value, vote.WeightAtCast);
+		}
+
+		/// <summary>
+		/// Creates or changes the vote. Returns it with the change in the author's reputation.
+		///
+		/// A double click sends two requests at once. The unique index (new vote) or xmin
+		/// (changed vote) lets only one of them through. The other starts again from the saved
+		/// vote, so the change is never counted twice.
+		/// </summary>
+		private async Task<(Vote Vote, decimal Delta)> SaveVote(
+			CastVoteCommand request, decimal weight, CancellationToken cancellationToken)
+		{
+			for (var attempt = 1; ; attempt++)
+			{
+				var vote = await _reputationDb.Votes
+					.FirstOrDefaultAsync(v => v.VoterId == request.VoterId &&
+											  v.ContentId == request.ContentId &&
+											  v.ContentType == request.ContentType,
+										  cancellationToken);
+
+				// Read BEFORE ChangeVote: this is the amount the author's reputation
+				// currently includes from this voter.
+				var previousContribution = vote?.SignedWeight ?? 0m;
+
+				if (vote is null)
+				{
+					vote = Vote.Cast(request.VoterId, request.ContentId, request.ContentType, request.Value, weight);
+					_reputationDb.Votes.Add(vote);
+				}
+				else
+				{
+					vote.ChangeVote(request.Value, weight);
+				}
+
+				try
+				{
+					await _reputationDb.SaveChangesAsync(cancellationToken);
+					return (vote, vote.SignedWeight - previousContribution);
+				}
+				catch (DbUpdateException) when (attempt < 3)
+				{
+					_reputationDb.ChangeTracker.Clear();
+				}
+			}
 		}
 
 		/// <summary>
