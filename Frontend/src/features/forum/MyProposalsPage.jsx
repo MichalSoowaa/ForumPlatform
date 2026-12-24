@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
-import { getMySubforums } from './forumapi';
+import { getMySubforums } from './forumApi';
 
 export function MyProposalsPage() {
     const location = useLocation();

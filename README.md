@@ -22,28 +22,40 @@ system and AI-assisted content quality scoring.
 
 ## Running locally
 
+You need the .NET 10 SDK, Node.js 22 and Docker. Run the commands from the repository root.
+
 1. Start Postgres:
    ```bash
    docker compose up -d
    ```
-2. Set backend secrets (from `src/ForumPlatform.WebApi`):
+2. Set backend secrets:
    ```bash
-   dotnet user-secrets init
-   dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Port=5432;Database=forumplatform;Username=forumplatform;Password=forumplatform_dev_password"
-   dotnet user-secrets set "Jwt:SigningKey" "<32+ char random string>"
-   dotnet user-secrets set "Jwt:Issuer" "ForumPlatform"
-   dotnet user-secrets set "Jwt:Audience" "ForumPlatform.Client"
+   dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Port=5432;Database=forumplatform;Username=forumplatform;Password=forumplatform_dev_password" --project ForumPlatform.API
+   dotnet user-secrets set "Jwt:SigningKey" "<32+ char random string>" --project ForumPlatform.API
+   dotnet user-secrets set "Jwt:Issuer" "ForumPlatform" --project ForumPlatform.API
+   dotnet user-secrets set "Jwt:Audience" "ForumPlatform.Client" --project ForumPlatform.API
    ```
-3. Apply migrations (repeat `--project` per module as new ones are added):
+3. Apply migrations (install the tool once with `dotnet tool install --global dotnet-ef`):
    ```bash
-   dotnet ef database update --project src/ForumPlatform.Users.Infrastructure --startup-project src/ForumPlatform.WebApi
-   dotnet ef database update --project src/ForumPlatform.Forum.Infrastructure --startup-project src/ForumPlatform.WebApi
+   dotnet ef database update --context UserDbContext --project ForumPlatform.Users.Infrastructure --startup-project ForumPlatform.API
+   dotnet ef database update --context ForumDbContext --project ForumPlatform.Forum.Infrastructure --startup-project ForumPlatform.API
+   dotnet ef database update --context ReputationDbContext --project ForumPlatform.Reputation.Infrastructure --startup-project ForumPlatform.API
    ```
-4. Run the backend:
+4. Run the backend (the frontend expects the `https` profile):
    ```bash
-   dotnet run --project src/ForumPlatform.WebApi
+   dotnet run --project ForumPlatform.API --launch-profile https
    ```
 5. Run the frontend:
    ```bash
-   cd frontend && npm install && npm run dev
+   cd Frontend
+   npm install
+   npm run dev
    ```
+
+## Tests
+
+```bash
+dotnet test ForumPlatform.Tests
+```
+
+The integration tests start their own temporary PostgreSQL, so Docker must be running.

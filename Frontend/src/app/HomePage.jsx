@@ -1,7 +1,7 @@
 import { useAuth } from '../features/auth/AuthContext';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { getSubforums } from '../features/forum/forumapi';
+import { getSubforums } from '../features/forum/forumApi';
 import { useState } from 'react';
 
 export function HomePage() {

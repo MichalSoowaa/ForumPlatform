@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { createThread, findSimilarThreads } from './forumapi';
-import { extractErrorMessage } from '../errormessage';
+import { createThread, findSimilarThreads } from './forumApi';
+import { extractErrorMessage } from '../errorMessage';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
 
 export function CreateThreadPage() {

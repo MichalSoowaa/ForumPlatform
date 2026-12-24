@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback } from 'react';
 import { useMutation } from '@tanstack/react-query'
-import { loginUser, registerUser } from './authApi'
+import { loginUser, registerUser } from './authapi'
 
 const AuthContext = createContext(null);
 

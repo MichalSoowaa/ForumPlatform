@@ -1,6 +1,6 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
-import { getThreadsBySubforum } from "./forumapi";
+import { getThreadsBySubforum } from "./forumApi";
 import { formatScore } from "./formatScore";
 import { useState } from "react";
 import { SortSelect } from "./SortSelect";

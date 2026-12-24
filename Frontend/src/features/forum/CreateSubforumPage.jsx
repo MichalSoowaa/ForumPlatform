@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, Link } from 'react-router-dom';
-import { createSubforum } from './forumapi';
-import { extractErrorMessage } from '../errormessage';
+import { createSubforum } from './forumApi';
+import { extractErrorMessage } from '../errorMessage';
 
 export function CreateSubforumPage() {
   const navigate = useNavigate();
