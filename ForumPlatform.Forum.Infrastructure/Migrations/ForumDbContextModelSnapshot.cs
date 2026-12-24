@@ -74,7 +74,7 @@ namespace ForumPlatform.Forum.Infrastructure.Migrations
 
                     b.HasIndex("ThreadId");
 
-                    b.ToTable("Comments", (string)null);
+                    b.ToTable("Comments", "forum");
                 });
 
             modelBuilder.Entity("ForumPlatform.Forum.Domain.Entities.Subforum", b =>
@@ -140,7 +140,7 @@ namespace ForumPlatform.Forum.Infrastructure.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("Subforums", (string)null);
+                    b.ToTable("Subforums", "forum");
                 });
 
             modelBuilder.Entity("ForumPlatform.Forum.Domain.Entities.Thread", b =>
@@ -201,7 +201,7 @@ namespace ForumPlatform.Forum.Infrastructure.Migrations
 
                     b.HasIndex("SubforumId");
 
-                    b.ToTable("Threads", (string)null);
+                    b.ToTable("Threads", "forum");
                 });
 
             modelBuilder.Entity("ForumPlatform.Forum.Domain.Entities.ThreadVisit", b =>
@@ -235,7 +235,7 @@ namespace ForumPlatform.Forum.Infrastructure.Migrations
                     b.HasIndex("UserId", "ThreadId")
                         .IsUnique();
 
-                    b.ToTable("ThreadVisits", (string)null);
+                    b.ToTable("ThreadVisits", "forum");
                 });
 
             modelBuilder.Entity("ForumPlatform.Forum.Infrastructure.Search.ContentEmbedding", b =>
@@ -274,7 +274,7 @@ namespace ForumPlatform.Forum.Infrastructure.Migrations
                     b.HasIndex("ContentId", "ContentType")
                         .IsUnique();
 
-                    b.ToTable("ContentEmbeddings", (string)null);
+                    b.ToTable("ContentEmbeddings", "forum");
                 });
 
             modelBuilder.Entity("ForumPlatform.Forum.Domain.Entities.Comment", b =>
