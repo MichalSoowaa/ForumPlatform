@@ -1,22 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace ForumPlatform.Reputation.Domain.Scoring
 {
 	/// <summary>
-	/// Combines the quality-assessment score with the community score.
-	/// Alpha decreases as vote count grows: trust the automated assessment early when there's little community signal,
-	/// trust the community more as votes accumulate.
+	/// Combines the automatic quality score with the community's votes.
+	///
+	/// The automatic score counts as a fixed amount of votes cast before anyone else, and real
+	/// votes are added to it. With no votes the result is the automatic score. As votes
+	/// accumulate, the community gradually takes over.
+	///
+	/// Every upvote pulls the score towards 1 and every downvote towards 0, so an upvote can
+	/// never lower a score and a downvote can never raise it.
 	/// </summary>
 	public static class FinalScoreCalculator
 	{
-		private const decimal AlphaScalingConstant = 10m;
+		/// <summary>
+		/// How much vote weight the automatic score is worth. Higher means that early votes move
+		/// the score less.
+		/// </summary>
+		private const decimal AutomaticScoreWeight = 10m;
 
-		public static decimal Calculate(decimal qualityScore, decimal communityScore, int totalVoteCount)
+		/// <param name="automaticScore">Quality assessment result, from 0 to 1.</param>
+		/// <param name="weightedUpvotes">Sum of the weights of all upvotes.</param>
+		/// <param name="weightedDownvotes">Sum of the weights of all downvotes.</param>
+		public static decimal Calculate(decimal automaticScore, decimal weightedUpvotes, decimal weightedDownvotes)
 		{
-			decimal alpha = AlphaScalingConstant / (AlphaScalingConstant + totalVoteCount);
-			return (alpha * qualityScore) + ((1 - alpha) * communityScore);
+			return (AutomaticScoreWeight * automaticScore + weightedUpvotes)
+				/ (AutomaticScoreWeight + weightedUpvotes + weightedDownvotes);
 		}
 	}
 }

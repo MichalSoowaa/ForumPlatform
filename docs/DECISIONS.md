@@ -240,3 +240,10 @@ A running record of design decisions and the reasoning behind them. Add a new en
   then a small Social module (follows and notifications).
 - **Dropped:** private messages, online status, nickname colours, live updates and the
   microservice prototype. They add work without making the core stronger.
+- **One score formula (replaces the alpha blend with a Bayesian community score).**
+  `final = (10 * automatic + weighted upvotes) / (10 + weighted upvotes + weighted downvotes)`.
+  The old community score started at 0.5, so the first votes pulled every post towards 0.5: a
+  post at 0.287 rose to 0.310 after three downvotes, and an upvote could lower a very good post.
+  The automatic score is now the Bayesian prior itself. Consequence: influence depends on summed
+  vote weight and not on the number of votes, so two votes at the maximum weight of 5 count as
+  much as the automatic score.
